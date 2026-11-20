@@ -1,6 +1,4 @@
-// Color de la insignia por tipo de Pokémon.
-// Tailwind solo genera las clases que aparecen escritas COMPLETAS en el código,
-// por eso no se arman con plantillas (`bg-${color}-500` no funcionaría).
+// las clases van completas porque Tailwind no detecta `bg-${color}-500`
 
 const TYPE_COLORS: Record<string, string> = {
   normal: "bg-stone-400 text-white",

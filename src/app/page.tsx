@@ -9,9 +9,7 @@ type SearchParams = Promise<{
   limit?: string | string[];
 }>;
 
-// Server Component asíncrono: se ejecuta en el servidor, así que puede
-// hacer await a la API directamente (sin useEffect, sin useState).
-// En Next 16, searchParams es una Promise: hay que esperarla con await.
+// en Next 16 searchParams es una Promise, por eso el await
 export default async function Home({
   searchParams,
 }: {
@@ -28,8 +26,7 @@ export default async function Home({
       </p>
 
       {data.items.length === 0 ? (
-        // ?page=9999 es válido como número pero no existe: lo tratamos como
-        // "resultado inexistente" en vez de mostrar una pantalla en blanco.
+        // pasa con ?page=9999: es un número válido pero no hay resultados
         <div className="mt-10 text-center">
           <p className="text-lg">Esta página no existe.</p>
           <Link href="/" className="mt-2 inline-block underline">

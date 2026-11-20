@@ -1,14 +1,14 @@
-// Capa de acceso a PokéAPI.
-// Todo el código que habla con la API vive aquí: los componentes nunca
-// llaman a fetch() directamente. Así, si cambia la API, se toca un solo archivo.
+// acceso a pokeapi 
+// el codigo que ingresa en pokeapi es el que se encarga de hacer fetch() a la API y parsear la respuesta.
+// se toca solo un archivo si llaman a pokeapi, no hay que tocar los componentes ni la página principal.
 
 const BASE_URL = process.env.POKEAPI_BASE_URL ?? "https://pokeapi.co/api/v2";
 
-// Los datos de PokéAPI casi nunca cambian: los cacheamos 24 horas.
+// Los datos de PokéAPI casi nunca cambian los cacheamos 24 horas tuki
 const REVALIDATE_SECONDS = 60 * 60 * 24;
 
-// ---------- Tipos de las respuestas crudas de la API ----------
-// Solo declaramos los campos que usamos; TypeScript ignora el resto.
+// Tipos de las respuestas crudas de la API 
+// Solo declaramos los campos que usamos y TypeScript ignora el resto.
 
 type PokemonListResponse = {
   count: number;
@@ -21,7 +21,7 @@ type PokemonResponse = {
   types: { slot: number; type: { name: string } }[];
 };
 
-// ---------- Tipos propios de la app ----------
+//  Tipos propios de la app  
 // Es lo que entienden nuestros componentes (más simple que la respuesta cruda).
 
 export type PokemonCard = {
@@ -39,7 +39,7 @@ export type PokemonPage = {
   totalPages: number;
 };
 
-// Error propio: permite saber el status HTTP (404, 500...) en quien lo capture.
+// guarda el status http para saber si fue 404, 500, etc.
 export class PokeApiError extends Error {
   constructor(
     message: string,
@@ -50,14 +50,14 @@ export class PokeApiError extends Error {
   }
 }
 
-// ---------- Helpers ----------
+// helpers internos
 
 async function fetchJson<T>(path: string): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
     next: { revalidate: REVALIDATE_SECONDS },
   });
 
-  // fetch() NO lanza error con un 404 o 500: hay que revisar res.ok a mano.
+  // fetch no lanza error con 404 o 500, hay que revisar res.ok
   if (!res.ok) {
     throw new PokeApiError(
       `PokéAPI respondió ${res.status} en ${path}`,
@@ -68,7 +68,6 @@ async function fetchJson<T>(path: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-// El artwork oficial se puede construir a partir del id, sin pedir nada más.
 export function artworkUrl(id: number): string {
   return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
 }
@@ -78,14 +77,12 @@ function toCard(data: PokemonResponse): PokemonCard {
     id: data.id,
     name: data.name,
     image: artworkUrl(data.id),
-    // "slot" indica el orden (tipo primario, secundario).
+    // slot 1 es el tipo primario
     types: [...data.types]
       .sort((a, b) => a.slot - b.slot)
       .map((t) => t.type.name),
   };
 }
-
-// ---------- Funciones públicas ----------
 
 export async function getPokemonCard(
   idOrName: string | number,
@@ -100,12 +97,12 @@ export async function getPokemonPage(
 ): Promise<PokemonPage> {
   const offset = (page - 1) * limit;
 
-  // 1) El listado solo trae nombre + url (sin tipos ni imagen).
+  // el listado solo trae nombre y url
   const list = await fetchJson<PokemonListResponse>(
     `/pokemon?limit=${limit}&offset=${offset}`,
   );
 
-  // 2) Pedimos el detalle de cada uno EN PARALELO (Promise.all), no uno por uno.
+  // detalle de cada uno en paralelo para sacar tipos e imagen
   const items = await Promise.all(
     list.results.map((p) => getPokemonCard(p.name)),
   );

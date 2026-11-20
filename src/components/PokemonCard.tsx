@@ -5,7 +5,6 @@ import { typeColorClass } from "@/lib/type-colors";
 
 export function PokemonCard({ pokemon }: { pokemon: PokemonCardData }) {
   return (
-    // Cada tarjeta es un <Link>: navegación sin recargar la página completa.
     <Link
       href={`/pokemon/${pokemon.id}`}
       className="group flex flex-col items-center rounded-xl border border-zinc-200 p-4 transition hover:-translate-y-0.5 hover:shadow-md dark:border-zinc-800"
@@ -14,7 +13,6 @@ export function PokemonCard({ pokemon }: { pokemon: PokemonCardData }) {
         #{String(pokemon.id).padStart(4, "0")}
       </span>
 
-      {/* next/image optimiza el tamaño y evita saltos de layout. */}
       <Image
         src={pokemon.image}
         alt={`Artwork de ${pokemon.name}`}

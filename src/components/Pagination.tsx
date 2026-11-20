@@ -12,9 +12,7 @@ const linkBase =
 const linkEnabled = `${linkBase} hover:bg-zinc-100 dark:hover:bg-zinc-800`;
 const linkDisabled = `${linkBase} pointer-events-none opacity-40`;
 
-// Todo son enlaces (<Link>) hacia /?page=N&limit=M.
-// El estado vive en la URL, no en useState: por eso no necesita "use client",
-// se puede compartir el enlace y el botón "atrás" del navegador funciona.
+// el estado está en la URL, por eso son links y no hace falta "use client"
 export function Pagination({ page, totalPages, limit }: Props) {
   const hasPrev = page > 1;
   const hasNext = page < totalPages;
@@ -51,8 +49,7 @@ export function Pagination({ page, totalPages, limit }: Props) {
         {PAGE_SIZES.map((size) => (
           <Link
             key={size}
-            // Al cambiar el tamaño volvemos a la página 1 (la página actual
-            // podría no existir con otro tamaño).
+            // vuelve a la página 1 porque la actual podría no existir con otro tamaño
             href={buildPageHref(1, size)}
             aria-current={size === limit ? "true" : undefined}
             className={

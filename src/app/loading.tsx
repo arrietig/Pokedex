@@ -1,6 +1,4 @@
-// Next muestra este archivo automáticamente mientras page.tsx espera a la API.
-// Usamos "esqueletos" con la misma forma que las tarjetas reales para que
-// la página no "salte" cuando llegan los datos.
+// Next lo muestra solo mientras page.tsx espera a la API
 export default function Loading() {
   return (
     <main className="mx-auto max-w-6xl p-6" aria-busy="true">
