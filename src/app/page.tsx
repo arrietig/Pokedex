@@ -1,13 +1,11 @@
 import Link from "next/link";
 import { Pagination } from "@/components/Pagination";
 import { PokemonCard } from "@/components/PokemonCard";
-import { parsePagination } from "@/lib/pagination";
-import { getPokemonPage } from "@/lib/pokeapi";
+import { SearchFilters } from "@/components/SearchFilters";
+import { buildListHref, parseListParams } from "@/lib/list-params";
+import { getPokemonList } from "@/lib/pokeapi";
 
-type SearchParams = Promise<{
-  page?: string | string[];
-  limit?: string | string[];
-}>;
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 // en Next 16 searchParams es una Promise, por eso el await
 export default async function Home({
@@ -15,22 +13,33 @@ export default async function Home({
 }: {
   searchParams: SearchParams;
 }) {
-  const { page, limit } = parsePagination(await searchParams);
-  const data = await getPokemonPage(page, limit);
+  const params = parseListParams(await searchParams);
+  const data = await getPokemonList(params);
+  const filtering = params.q !== "" || params.type !== "";
 
   return (
     <main className="mx-auto max-w-6xl p-6">
       <h1 className="text-3xl font-bold">Pokédex</h1>
       <p className="mt-1 text-sm text-zinc-500">
-        {data.total} Pokémon disponibles
+        {filtering
+          ? `${data.total} resultado(s)`
+          : `${data.total} Pokémon disponibles`}
       </p>
 
+      <SearchFilters params={params} />
+
       {data.items.length === 0 ? (
-        // pasa con ?page=9999: es un número válido pero no hay resultados
         <div className="mt-10 text-center">
-          <p className="text-lg">Esta página no existe.</p>
-          <Link href="/" className="mt-2 inline-block underline">
-            Volver al inicio
+          <p className="text-lg">
+            {data.total === 0
+              ? "No encontramos Pokémon con esa búsqueda."
+              : "Esta página no existe."}
+          </p>
+          <Link
+            href={buildListHref({ ...params, q: "", type: "", page: 1 })}
+            className="mt-2 inline-block underline"
+          >
+            Ver todos los Pokémon
           </Link>
         </div>
       ) : (
@@ -42,11 +51,9 @@ export default async function Home({
               </li>
             ))}
           </ul>
-          <Pagination
-            page={data.page}
-            totalPages={data.totalPages}
-            limit={data.limit}
-          />
+          {data.totalPages > 1 && (
+            <Pagination params={params} totalPages={data.totalPages} />
+          )}
         </>
       )}
     </main>

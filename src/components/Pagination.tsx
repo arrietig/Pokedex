@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { PAGE_SIZES, buildPageHref } from "@/lib/pagination";
+import { PAGE_SIZES, buildListHref, type ListParams } from "@/lib/list-params";
 
 type Props = {
-  page: number;
+  params: ListParams;
   totalPages: number;
-  limit: number;
 };
 
 const linkBase =
@@ -13,7 +12,9 @@ const linkEnabled = `${linkBase} hover:bg-zinc-100 dark:hover:bg-zinc-800`;
 const linkDisabled = `${linkBase} pointer-events-none opacity-40`;
 
 // el estado está en la URL, por eso son links y no hace falta "use client"
-export function Pagination({ page, totalPages, limit }: Props) {
+// {...params} conserva q y type al cambiar de página
+export function Pagination({ params, totalPages }: Props) {
+  const { page, limit } = params;
   const hasPrev = page > 1;
   const hasNext = page < totalPages;
 
@@ -24,7 +25,7 @@ export function Pagination({ page, totalPages, limit }: Props) {
     >
       <div className="flex items-center gap-2">
         <Link
-          href={buildPageHref(page - 1, limit)}
+          href={buildListHref({ ...params, page: page - 1 })}
           aria-disabled={!hasPrev}
           tabIndex={hasPrev ? undefined : -1}
           className={hasPrev ? linkEnabled : linkDisabled}
@@ -35,7 +36,7 @@ export function Pagination({ page, totalPages, limit }: Props) {
           Página {page} de {totalPages}
         </span>
         <Link
-          href={buildPageHref(page + 1, limit)}
+          href={buildListHref({ ...params, page: page + 1 })}
           aria-disabled={!hasNext}
           tabIndex={hasNext ? undefined : -1}
           className={hasNext ? linkEnabled : linkDisabled}
@@ -50,7 +51,7 @@ export function Pagination({ page, totalPages, limit }: Props) {
           <Link
             key={size}
             // vuelve a la página 1 porque la actual podría no existir con otro tamaño
-            href={buildPageHref(1, size)}
+            href={buildListHref({ ...params, page: 1, limit: size })}
             aria-current={size === limit ? "true" : undefined}
             className={
               size === limit

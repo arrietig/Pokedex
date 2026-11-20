@@ -1,6 +1,8 @@
 // acceso a pokeapi 
-// el codigo que ingresa en pokeapi es el que se encarga de hacer fetch() a la API y parsear la respuesta.
+// todas las llamadas a PokéAPI pasan por este archivo; si la API cambia, solo se edita aquí
 // se toca solo un archivo si llaman a pokeapi, no hay que tocar los componentes ni la página principal.
+
+import type { ListParams } from "./list-params";
 
 const BASE_URL = process.env.POKEAPI_BASE_URL ?? "https://pokeapi.co/api/v2";
 
@@ -13,6 +15,10 @@ const REVALIDATE_SECONDS = 60 * 60 * 24;
 type PokemonListResponse = {
   count: number;
   results: { name: string; url: string }[];
+};
+
+type TypeResponse = {
+  pokemon: { pokemon: { name: string } }[];
 };
 
 type PokemonResponse = {
@@ -114,4 +120,58 @@ export async function getPokemonPage(
     limit,
     totalPages: Math.max(1, Math.ceil(list.count / limit)),
   };
+}
+
+// la API no pagina /type, devuelve todos juntos: se corta la página aquí
+export async function getPokemonByType(
+  type: string,
+  page: number,
+  limit: number,
+): Promise<PokemonPage> {
+  const data = await fetchJson<TypeResponse>(`/type/${type}`);
+  const names = data.pokemon.map((p) => p.pokemon.name);
+  const offset = (page - 1) * limit;
+
+  const items = await Promise.all(
+    names.slice(offset, offset + limit).map(getPokemonCard),
+  );
+
+  return {
+    items,
+    total: names.length,
+    page,
+    limit,
+    totalPages: Math.max(1, Math.ceil(names.length / limit)),
+  };
+}
+
+// null significa "no existe", cualquier otro error sí se propaga
+export async function searchPokemon(
+  query: string,
+): Promise<PokemonCard | null> {
+  // q termina dentro de la URL, así que solo pasan letras, números y guiones
+  if (!/^[a-z0-9-]+$/.test(query)) return null;
+
+  try {
+    return await getPokemonCard(query);
+  } catch (error) {
+    if (error instanceof PokeApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+export async function getPokemonList({
+  page,
+  limit,
+  q,
+  type,
+}: ListParams): Promise<PokemonPage> {
+  if (q) {
+    const found = await searchPokemon(q);
+    // si además hay tipo elegido, el resultado tiene que ser de ese tipo
+    const items = found && (!type || found.types.includes(type)) ? [found] : [];
+    return { items, total: items.length, page: 1, limit, totalPages: 1 };
+  }
+  if (type) return getPokemonByType(type, page, limit);
+  return getPokemonPage(page, limit);
 }

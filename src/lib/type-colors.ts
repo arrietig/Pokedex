@@ -21,6 +21,9 @@ const TYPE_COLORS: Record<string, string> = {
   fairy: "bg-rose-300 text-zinc-900",
 };
 
+// los 18 tipos reales (la API también trae "unknown" y "stellar", sin Pokémon útiles)
+export const POKEMON_TYPES = Object.keys(TYPE_COLORS);
+
 export function typeColorClass(type: string): string {
   return TYPE_COLORS[type] ?? "bg-zinc-500 text-white";
 }
