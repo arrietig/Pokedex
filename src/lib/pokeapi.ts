@@ -9,6 +9,9 @@ const BASE_URL = process.env.POKEAPI_BASE_URL ?? "https://pokeapi.co/api/v2";
 // Los datos de PokéAPI casi nunca cambian los cacheamos 24 horas tuki
 const REVALIDATE_SECONDS = 60 * 60 * 24;
 
+// lo que se acepta como id o nombre antes de armar la url
+const ID_OR_NAME = /^[a-z0-9-]+$/;
+
 // Tipos de las respuestas crudas de la API 
 // Solo declaramos los campos que usamos y TypeScript ignora el resto.
 
@@ -25,6 +28,10 @@ type PokemonResponse = {
   id: number;
   name: string;
   types: { slot: number; type: { name: string } }[];
+  height: number;
+  weight: number;
+  abilities: { ability: { name: string }; is_hidden: boolean }[];
+  stats: { base_stat: number; stat: { name: string } }[];
 };
 
 //  Tipos propios de la app  
@@ -35,6 +42,13 @@ export type PokemonCard = {
   name: string;
   image: string;
   types: string[];
+};
+
+export type PokemonDetail = PokemonCard & {
+  heightM: number;
+  weightKg: number;
+  abilities: { name: string; hidden: boolean }[];
+  stats: { name: string; value: number }[];
 };
 
 export type PokemonPage = {
@@ -87,6 +101,20 @@ function toCard(data: PokemonResponse): PokemonCard {
     types: [...data.types]
       .sort((a, b) => a.slot - b.slot)
       .map((t) => t.type.name),
+  };
+}
+
+// la api manda la altura en decímetros y el peso en hectogramos
+function toDetail(data: PokemonResponse): PokemonDetail {
+  return {
+    ...toCard(data),
+    heightM: data.height / 10,
+    weightKg: data.weight / 10,
+    abilities: data.abilities.map((a) => ({
+      name: a.ability.name.replace(/-/g, " "),
+      hidden: a.is_hidden,
+    })),
+    stats: data.stats.map((s) => ({ name: s.stat.name, value: s.base_stat })),
   };
 }
 
@@ -150,10 +178,25 @@ export async function searchPokemon(
   query: string,
 ): Promise<PokemonCard | null> {
   // q termina dentro de la URL, así que solo pasan letras, números y guiones
-  if (!/^[a-z0-9-]+$/.test(query)) return null;
+  if (!ID_OR_NAME.test(query)) return null;
 
   try {
     return await getPokemonCard(query);
+  } catch (error) {
+    if (error instanceof PokeApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+// null si el id no es válido o la api responde 404
+export async function getPokemonDetail(
+  idOrName: string,
+): Promise<PokemonDetail | null> {
+  const key = idOrName.toLowerCase();
+  if (!ID_OR_NAME.test(key)) return null;
+
+  try {
+    return toDetail(await fetchJson<PokemonResponse>(`/pokemon/${key}`));
   } catch (error) {
     if (error instanceof PokeApiError && error.status === 404) return null;
     throw error;
