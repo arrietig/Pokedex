@@ -1,0 +1,1 @@
+export const TASK_MAX_LENGTH = 200;

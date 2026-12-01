@@ -42,12 +42,16 @@ async function readMessage(res: Response): Promise<string> {
   }
 }
 
-function postJson(body: unknown): RequestInit {
+function jsonBody(method: string, body: unknown): RequestInit {
   return {
-    method: "POST",
+    method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   };
+}
+
+function postJson(body: unknown): RequestInit {
+  return jsonBody("POST", body);
 }
 
 // null = credenciales incorrectas. un fallo de red o 5xx lanza error
@@ -106,4 +110,48 @@ export async function fetchMe(accessToken: string): Promise<SessionUser | null> 
     email: data.email,
     image: data.image,
   };
+}
+
+// ---------- tareas (todos) ----------
+// ojo: DummyJSON responde bien pero no guarda nada (ver lib/todos/service.ts)
+
+export type Todo = {
+  id: number;
+  todo: string;
+  completed: boolean;
+  userId: number;
+};
+
+export type TodoPatch = { todo?: string; completed?: boolean };
+
+export async function fetchUserTodos(userId: number): Promise<Todo[]> {
+  // limit=0 trae todas, por defecto la api corta en 30
+  const res = await request(`/todos/user/${userId}?limit=0`, {});
+  if (!res.ok) throw new DummyJsonError("no se cargaron las tareas", res.status);
+
+  const data = (await res.json()) as { todos: Todo[] };
+  return data.todos.map((t) => ({
+    id: t.id,
+    todo: t.todo,
+    completed: t.completed,
+    userId: t.userId,
+  }));
+}
+
+export async function createTodoRemote(text: string, userId: number) {
+  const res = await request(
+    "/todos/add",
+    postJson({ todo: text, completed: false, userId }),
+  );
+  if (!res.ok) throw new DummyJsonError("no se creó la tarea", res.status);
+}
+
+export async function updateTodoRemote(id: number, patch: TodoPatch) {
+  const res = await request(`/todos/${id}`, jsonBody("PATCH", patch));
+  if (!res.ok) throw new DummyJsonError("no se actualizó la tarea", res.status);
+}
+
+export async function deleteTodoRemote(id: number) {
+  const res = await request(`/todos/${id}`, { method: "DELETE" });
+  if (!res.ok) throw new DummyJsonError("no se eliminó la tarea", res.status);
 }
