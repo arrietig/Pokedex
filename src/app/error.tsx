@@ -9,9 +9,9 @@ export default function Error({
 }) {
   return (
     <main className="mx-auto max-w-6xl p-6 text-center">
-      <h1 className="text-2xl font-bold">No pudimos cargar los Pokémon</h1>
+      <h1 className="text-2xl font-bold">Algo salió mal</h1>
       <p className="mt-2 text-zinc-500">
-        Hubo un problema al comunicarnos con PokéAPI. Intenta de nuevo.
+        Hubo un problema al comunicarnos con el servidor. Intenta de nuevo.
       </p>
       {error.digest && (
         <p className="mt-1 text-xs text-zinc-400">Código: {error.digest}</p>
