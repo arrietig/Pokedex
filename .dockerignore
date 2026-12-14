@@ -1,0 +1,14 @@
+# lo que NO se copia a la imagen (COPY . . lo respetaría)
+node_modules
+.next
+.git
+.gitignore
+
+# secretos: .env.local nunca debe entrar a una imagen
+.env*
+!.env.example
+
+Dockerfile
+.dockerignore
+npm-debug.log*
+README.md
