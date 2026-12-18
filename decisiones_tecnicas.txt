@@ -1,0 +1,72 @@
+DECISIONES TÉCNICAS
+
+1. Framework y estructura
+Next.js (App Router) con TypeScript y Tailwind. Permite traer datos en el
+servidor y da rutas propias sin librerías extra.
+- src/app         páginas y estados de carga, error y "no encontrado"
+- src/components  interfaz
+- src/lib         acceso a las APIs, sesión y tareas
+- src/proxy.ts    control de sesión antes de renderizar
+
+2. Componentes
+Server Components por defecto. Solo son de cliente los que necesitan
+interacción: el formulario de login, las tareas y la pantalla de error.
+
+3. Manejo de estado
+No se usa librería de estado. La página, el tamaño, la búsqueda y el tipo van
+en la URL: se puede compartir el enlace y funciona el botón "atrás".
+
+4. Consumo de APIs
+Cada API tiene su archivo (pokeapi.ts y dummyjson.ts).
+- El listado de PokéAPI solo da nombre y URL, así que se pide el detalle de
+  cada Pokémon de la página en paralelo.
+- Las respuestas de PokéAPI se cachean 24 horas. Las de sesión nunca.
+- La búsqueda es exacta (nombre o ID). Una búsqueda parcial habría requerido
+  descargar toda la lista.
+- El filtro usa /type/{tipo} y la paginación se hace en el servidor.
+- La lista de 18 tipos está fija en el código para evitar otra petición.
+
+5. Autenticación
+- Los tokens se guardan en cookies httpOnly (no en localStorage) para que el
+  JavaScript del navegador no pueda leerlos.
+- proxy.ts hace una comprobación rápida y renueva el access token caducado,
+  porque no se pueden escribir cookies mientras se renderiza una página.
+- La comprobación que protege es requireUser(), que valida el token con
+  /auth/me en cada página y acción privada.
+- /auth/me devuelve la contraseña del usuario: solo se copian los campos que
+  se muestran.
+- El parámetro "next" solo admite rutas internas (evita redirecciones a otros
+  sitios).
+
+6. Operaciones no persistentes de DummyJSON
+Por cada usuario se guarda en la memoria del servidor una capa de cambios
+(tareas nuevas, editadas y borradas) que se aplica sobre lo que devuelve la
+API. Se eligió frente a localStorage porque el servidor puede comprobar que la
+tarea pertenece al usuario.
+- DummyJSON permite modificar tareas de otros usuarios, por eso la propiedad
+  se comprueba en la app.
+- Al crear siempre devuelve el id 255, así que se generan ids propios.
+- Limitaciones: se pierde al reiniciar el servidor y no sirve con varias
+  instancias.
+
+7. Manejo de errores
+- loading.tsx, error.tsx y not-found.tsx para carga, fallos y recursos que no
+  existen.
+- Las acciones devuelven un mensaje de éxito o de error.
+- Los datos de entrada se validan en el navegador y otra vez en el servidor.
+- Al usar loading.tsx, algunas páginas "no encontrado" y redirecciones
+  responden HTTP 200 (la respuesta ya empezó a enviarse). Se prefirió mantener
+  el indicador de carga.
+
+8. Librerías adicionales
+Ninguna fuera de las que trae el proyecto (Next.js, React y Tailwind).
+
+9. Docker
+Build en varias etapas con salida standalone, para una imagen más pequeña y sin
+código fuente. La app corre con un usuario sin privilegios y los archivos .env
+no entran en la imagen.
+
+10. Pendiente o mejorable
+- No hay tests automatizados en el repositorio.
+- "Volver al listado" no recuerda la página ni los filtros.
+- Las tareas no tienen actualización optimista.
