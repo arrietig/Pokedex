@@ -75,3 +75,4 @@ DummyJSON publica usuarios de prueba en https://dummyjson.com/users. Por ejemplo
 ## Limitación conocida
 
 DummyJSON no guarda los cambios de las tareas. La app los conserva en la memoria del servidor, así que se pierden al reiniciarlo. Más detalles en `decisiones_tecnicas.txt`.
+# Pokedex
