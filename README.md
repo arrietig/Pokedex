@@ -25,7 +25,6 @@ El segundo paso es opcional: la app tiene esos mismos valores por defecto.
 | Variable | Para qué sirve |
 |---|---|
 | `POKEAPI_BASE_URL` | URL de PokéAPI |
-| `POKEAPI_BASE_URL` | URL de PokéAPI |
 | `DUMMYJSON_BASE_URL` | URL de DummyJSON |
 | `COOKIE_SECURE` | Con `false`, las cookies funcionan por HTTP en producción (ver abajo) |
 
