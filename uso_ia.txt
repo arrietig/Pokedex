@@ -9,7 +9,7 @@ Para qué se usó
 - Escribir el código y la configuración.
 - Probar la aplicación contra las APIs reales.
 - Redactar el borrador de la documentación.
-- Explicarme cómo funciona cada parte y ayudarme con Git y Docker.
+- Explicarme cómo funciona cada parte y ayudarme con Docker.
 
 Qué partes se generaron con IA
 La mayor parte de la implementación fue escrita por la IA:
@@ -17,10 +17,11 @@ La mayor parte de la implementación fue escrita por la IA:
 - Página de detalle.
 - Autenticación, sesión y protección de rutas.
 - CRUD de tareas y la solución para los cambios que DummyJSON no guarda.
-- Dockerfile, README y estos archivos de texto (borrador).
+- Dockerfile, README y estos archivos de texto.
 
 Qué hice yo
 - Avancé paso a paso, revisando la explicación de cada uno.
 - Elegí la opción de búsqueda y filtro entre las propuestas.
 - Ajusté comentarios del código y pedí que fueran más simples.
 - Hice commits con Git e instalé y configuré Docker.
+- Cree el repopositorio en GitHub
